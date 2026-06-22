@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIMK3 - Sistem Informasi Manajemen Peminjaman Alat K3 Unusa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    .hero-gradient { background: linear-gradient(135deg, #052e16 0%, #14532d 40%, #166534 100%); }
+    .card-hover { transition: all 300ms cubic-bezier(0.4,0,0.2,1); }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); }
+    .tab-active { color: #F97316; border-bottom: 2px solid #F97316; }
+    .fade-in { animation: fadeIn 0.3s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .toast-slide { animation: toastSlide 0.4s ease-out; }
+    @keyframes toastSlide { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .pulse-dot { animation: pulse-dot 2s infinite; }
+    .modal-backdrop { background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #F97316; box-shadow: 0 0 0 3px rgba(249,115,22,0.15); }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+    .logo-k3-ring { animation: logoPulse 3s ease-in-out infinite; }
+    @keyframes logoPulse { 0%, 100% { filter: drop-shadow(0 0 8px rgba(249,115,22,0.4)); } 50% { filter: drop-shadow(0 0 20px rgba(249,115,22,0.7)); } }
+    @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
+    .logo-float { animation: float 4s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-white text-slate-900">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-6 right-6 z-[100] flex flex-col gap-3"></div>
+
+  <!-- ===================== NAVIGATION ===================== -->
+  <nav style="background:rgba(5,46,22,0.95); backdrop-filter:blur(12px);" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center"><i data-lucide="shield-check" class="w-6 h-6 text-white"></i></div>
+        <div><span class="text-white font-semibold text-lg">SIMK3</span><span class="text-green-300 text-xs block -mt-1">Peminjaman Alat K3 Unusa</span></div>
+      </div>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#katalog" class="text-white/80 hover:text-white text-sm font-medium transition-colors">Katalog</a>
+        <a href="#panduan" class="text-white/80 hover:text-white text-sm font-medium transition-colors">Panduan</a>
+        <a href="#riwayat-section" class="text-white/80 hover:text-white text-sm font-medium transition-colors">Riwayat</a>
+        <a href="#kontak" class="text-white/80 hover:text-white text-sm font-medium transition-colors">Kontak</a>
+        <button onclick="openLoginModal()" class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2 rounded-full text-sm font-medium transition-all">
+          <span class="flex items-center gap-2"><i data-lucide="log-in" class="w-4 h-4"></i> Masuk</span>
+        </button>
+      </div>
+      <button onclick="toggleMobileMenu()" class="md:hidden text-white"><i data-lucide="menu" class="w-6 h-6"></i></button>
+    </div>
+    <div id="mobile-menu" class="hidden md:hidden bg-green-950 px-6 pb-4">
+      <a href="#katalog" class="block py-2 text-white/80 text-sm">Katalog</a>
+      <a href="#panduan" class="block py-2 text-white/80 text-sm">Panduan</a>
+      <a href="#riwayat-section" class="block py-2 text-white/80 text-sm">Riwayat</a>
+      <a href="#kontak" class="block py-2 text-white/80 text-sm">Kontak</a>
+      <button onclick="openLoginModal()" class="mt-2 bg-orange-500 text-white px-5 py-2 rounded-full text-sm font-medium w-full">Masuk</button>
+    </div>
+  </nav>
+
+  <!-- ===================== HERO SECTION ===================== -->
+  <section class="hero-gradient min-h-[600px] flex items-center relative overflow-hidden pt-20">
+    <div class="absolute inset-0 opacity-10">
+      <div class="absolute top-20 left-10 w-72 h-72 bg-orange-500 rounded-full blur-3xl"></div>
+      <div class="absolute bottom-10 right-10 w-96 h-96 bg-green-400 rounded-full blur-3xl"></div>
+    </div>
+    <div class="max-w-7xl mx-auto px-6 py-24 relative z-10 w-full">
+      <div class="grid lg:grid-cols-2 gap-16 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 text-white/90 px-4 py-2 rounded-full text-xs font-semibold mb-6">
+            <i data-lucide="shield" class="w-3.5 h-3.5 text-orange-400"></i> SISTEM PEMINJAMAN ALAT K3 KAMPUS B UNUSA
+          </div>
+          <h1 class="text-4xl md:text-5xl lg:text-6xl font-semibold text-white tracking-tight leading-tight mb-6">
+            Pinjam Alat K3<br><span class="text-orange-400">Dengan Mudah</span> &<br>Cepat
+          </h1>
+          <p class="text-green-200/80 text-lg leading-relaxed mb-8 max-w-lg">
+            Sistem informasi manajemen peminjaman alat Keselamatan dan Kesehatan Kerja (K3) di Laboratorium K3 Kampus B Unusa.
+          </p>
+          <div class="flex flex-wrap gap-4 mb-10">
+            <a href="#katalog" class="bg-orange-500 hover:bg-orange-600 text-white px-8 py-3 rounded-full text-sm font-medium transition-all inline-flex items-center gap-2"><i data-lucide="search" class="w-4 h-4"></i> Cari Alat K3</a>
+            <a href="#panduan" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-8 py-3 rounded-full text-sm font-medium transition-all inline-flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4"></i> Panduan</a>
+          </div>
+          <div class="flex gap-8">
+            <div><div class="text-3xl font-semibold text-white">150+</div><div class="text-green-300/70 text-sm">Alat Tersedia</div></div>
+            <div><div class="text-3xl font-semibold text-white">8</div><div class="text-green-300/70 text-sm">Kategori</div></div>
+            <div><div class="text-3xl font-semibold text-white">24h</div><div class="text-green-300/70 text-sm">Maks Pinjam</div></div>
+          </div>
+        </div>
+        <div class="hidden lg:flex items-center justify-center">
+          <div class="relative logo-float">
+            <div class="logo-k3-ring relative">
+              <svg width="320" height="320" viewBox="0 0 320 320" fill="none">
+                <circle cx="160" cy="160" r="150" stroke="#F97316" stroke-width="3" stroke-dasharray="12 6" opacity="0.4"/>
+                <circle cx="160" cy="160" r="140" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+                <path d="M160 40 L260 90 L260 180 C260 240 220 280 160 300 C100 280 60 240 60 180 L60 90 Z" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
+                <path d="M160 60 L245 105 L245 178 C245 230 210 265 160 283 C110 265 75 230 75 178 L75 105 Z" fill="rgba(249,115,22,0.1)" stroke="#F97316" stroke-width="1.5" opacity="0.6"/>
+                <circle cx="160" cy="155" r="55" fill="rgba(249,115,22,0.15)" stroke="#F97316" stroke-width="2"/>
+                <path d="M130 155 L150 175 L195 130" stroke="#F97316" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="160" y="240" text-anchor="middle" fill="white" font-size="28" font-weight="700" font-family="Inter" letter-spacing="4">K3</text>
+                <text x="160" y="100" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="10" font-weight="500" font-family="Inter" letter-spacing="3">SAFETY FIRST</text>
+                <text x="160" y="270" text-anchor="middle" fill="rgba(255,255,255,0.4)" font-size="8" font-weight="400" font-family="Inter" letter-spacing="2">UNUSA</text>
+              </svg>
+            </div>
+            <div class="absolute -top-2 -right-2 bg-white rounded-xl shadow-xl p-3 flex items-center gap-2">
+              <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center"><i data-lucide="check-circle" class="w-4 h-4 text-green-600"></i></div>
+              <div><div class="text-xs font-semibold text-green-950">Alat Tersedia</div><div class="text-[10px] text-slate-500">Siap dipinjam</div></div>
+            </div>
+            <div class="absolute -bottom-2 -left-2 bg-orange-500 rounded-xl shadow-xl p-3 text-white">
+              <div class="text-lg font-semibold leading-tight">08:00</div><div class="text-[10px] opacity-80">Jam Operasional</div><div class="text-[10px] opacity-80">s/d 16:00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== QUICK STATS ===================== -->
+  <section class="bg-white border-b border-slate-100">
+    <div class="max-w-7xl mx-auto px-6 py-6">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div class="flex items-center gap-3"><div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center"><i data-lucide="hard-hat" class="w-5 h-5 text-green-700"></i></div><div><div class="text-lg font-semibold text-green-950">Proteksi Kepala</div><div class="text-xs text-slate-500">Helm, Earplug</div></div></div>
+        <div class="flex items-center gap-3"><div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center"><i data-lucide="glasses" class="w-5 h-5 text-orange-600"></i></div><div><div class="text-lg font-semibold text-green-950">Proteksi Mata</div><div class="text-xs text-slate-500">Goggles, Shield</div></div></div>
+        <div class="flex items-center gap-3"><div class="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center"><i data-lucide="footprints" class="w-5 h-5 text-emerald-600"></i></div><div><div class="text-lg font-semibold text-green-950">Proteksi Kaki</div><div class="text-xs text-slate-500">Sepatu, Boot</div></div></div>
+        <div class="flex items-center gap-3"><div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center"><i data-lucide="flame" class="w-5 h-5 text-red-600"></i></div><div><div class="text-lg font-semibold text-green-950">Proteksi Api</div><div class="text-xs text-slate-500">APD, Blanket</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== KATALOG ===================== -->
+  <section id="katalog" class="py-24 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-12">
+        <span class="inline-block bg-orange-100 text-orange-600 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wide mb-4">Katalog Alat</span>
+        <h2 class="text-3xl md:text-4xl font-semibold text-green-950 tracking-tight mb-4">Katalog Alat K3</h2>
+        <p class="text-slate-500 leading-relaxed max-w-2xl mx-auto">Temukan alat pelindung diri yang Anda butuhkan. Cari berdasarkan nama, kategori, atau status ketersediaan.</p>
+      </div>
+      
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mb-8">
+        <div class="grid md:grid-cols-4 gap-4">
+          <div class="md:col-span-2 relative"><i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i><input type="text" id="search-input" placeholder="Cari alat K3..." class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl text-sm transition-all" oninput="filterCatalog()"></div>
+          <select id="category-filter" class="px-4 py-3 border border-slate-200 rounded-xl text-sm text-slate-600 transition-all" onchange="filterCatalog()">
+            <option value="">Semua Kategori</option><option value="Proteksi Kepala">Proteksi Kepala</option><option value="Proteksi Mata">Proteksi Mata</option><option value="Proteksi Tangan">Proteksi Tangan</option><option value="Proteksi Kaki">Proteksi Kaki</option><option value="Proteksi Tubuh">Proteksi Tubuh</option><option value="Proteksi Pernapasan">Proteksi Pernapasan</option><option value="Proteksi Jatuh">Proteksi Jatuh</option><option value="P3K & Darurat">P3K & Darurat</option>
+          </select>
+          <select id="status-filter" class="px-4 py-3 border border-slate-200 rounded-xl text-sm text-slate-600 transition-all" onchange="filterCatalog()">
+            <option value="">Semua Status</option><option value="tersedia">Tersedia</option><option value="dipinjam">Dipinjam</option><option value="maintenance">Maintenance</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="equipment-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      <div id="no-results" class="hidden text-center py-16"><i data-lucide="search-x" class="w-16 h-16 text-slate-300 mx-auto mb-4"></i><h3 class="text-xl font-semibold text-green-950 mb-2">Alat Tidak Ditemukan</h3><p class="text-slate-500">Coba ubah kata kunci atau filter pencarian Anda.</p></div>
+    </div>
+  </section>
+
+  <!-- ===================== PANDUAN ===================== -->
+  <section id="panduan" class="py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <span class="inline-block bg-green-100 text-green-700 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wide mb-4">Panduan</span>
+        <h2 class="text-3xl md:text-4xl font-semibold text-green-950 tracking-tight mb-4">Cara Meminjam Alat K3</h2>
+        <p class="text-slate-500 leading-relaxed max-w-2xl mx-auto">Ikuti langkah-langkah berikut untuk meminjam alat dari Laboratorium K3 Kampus B Unusa.</p>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="text-center group"><div class="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-5 group-hover:bg-orange-100 transition-colors"><i data-lucide="search" class="w-7 h-7 text-green-700 group-hover:text-orange-500 transition-colors"></i></div><div class="text-xs font-semibold text-orange-500 mb-2">LANGKAH 1</div><h3 class="text-lg font-semibold text-green-950 mb-2">Cari Alat</h3><p class="text-slate-500 text-sm leading-relaxed">Cari alat K3 yang Anda butuhkan melalui katalog.</p></div>
+        <div class="text-center group"><div class="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-5 group-hover:bg-orange-100 transition-colors"><i data-lucide="file-text" class="w-7 h-7 text-green-700 group-hover:text-orange-500 transition-colors"></i></div><div class="text-xs font-semibold text-orange-500 mb-2">LANGKAH 2</div><h3 class="text-lg font-semibold text-green-950 mb-2">Ajukan Peminjaman</h3><p class="text-slate-500 text-sm leading-relaxed">Isi formulir peminjaman dengan tanggal yang diinginkan.</p></div>
+        <div class="text-center group"><div class="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-5 group-hover:bg-orange-100 transition-colors"><i data-lucide="check-circle" class="w-7 h-7 text-green-700 group-hover:text-orange-500 transition-colors"></i></div><div class="text-xs font-semibold text-orange-500 mb-2">LANGKAH 3</div><h3 class="text-lg font-semibold text-green-950 mb-2">Verifikasi</h3><p class="text-slate-500 text-sm leading-relaxed">Petugas K3 akan memverifikasi dan menyetujui pengambilan.</p></div>
+        <div class="text-center group"><div class="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-5 group-hover:bg-orange-100 transition-colors"><i data-lucide="package" class="w-7 h-7 text-green-700 group-hover:text-orange-500 transition-colors"></i></div><div class="text-xs font-semibold text-orange-500 mb-2">LANGKAH 4</div><h3 class="text-lg font-semibold text-green-950 mb-2">Ambil & Kembalikan</h3><p class="text-slate-500 text-sm leading-relaxed">Ambil alat di Lab K3 dan kembalikan tepat waktu.</p></div>
+      </div>
+      
+      <div class="mt-16 bg-green-950 rounded-2xl p-8 md:p-12">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <h3 class="text-2xl md:text-3xl font-semibold text-white tracking-tight mb-6">Ketentuan Peminjaman</h3>
+            <div class="space-y-4">
+              <div class="flex items-start gap-3"><div class="w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="check" class="w-3.5 h-3.5 text-white"></i></div><p class="text-green-200/80 text-sm leading-relaxed">Durasi peminjaman maksimal <strong class="text-white">1×24 jam</strong> (praktikum), <strong class="text-white">3×24 jam</strong> (penelitian).</p></div>
+              <div class="flex items-start gap-3"><div class="w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="check" class="w-3.5 h-3.5 text-white"></i></div><p class="text-green-200/80 text-sm leading-relaxed">Maksimal <strong class="text-white">3 jenis alat</strong> dalam satu kali peminjaman.</p></div>
+              <div class="flex items-start gap-3"><div class="w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="check" class="w-3.5 h-3.5 text-white"></i></div><p class="text-green-200/80 text-sm leading-relaxed">Wajib menunjukkan <strong class="text-white">KTM</strong> saat pengambilan alat.</p></div>
+              <div class="flex items-start gap-3"><div class="w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="check" class="w-3.5 h-3.5 text-white"></i></div><p class="text-green-200/80 text-sm leading-relaxed">Denda keterlambatan <strong class="text-white">Rp 5.000/jam</strong> per alat.</p></div>
+              <div class="flex items-start gap-3"><div class="w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="check" class="w-3.5 h-3.5 text-white"></i></div><p class="text-green-200/80 text-sm leading-relaxed">Alat rusak/hilang <strong class="text-white">wajib penggantian</strong> sesuai harga alat.</p></div>
+            </div>
+          </div>
+          <div><img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=600&h=400&fit=crop" alt="Lab K3" class="rounded-xl shadow-lg w-full h-[320px] object-cover"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== RIWAYAT ===================== -->
+  <section id="riwayat-section" class="py-24 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-12">
+        <span class="inline-block bg-orange-100 text-orange-600 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wide mb-4">Dashboard</span>
+        <h2 class="text-3xl md:text-4xl font-semibold text-green-950 tracking-tight mb-4">Peminjaman Saya</h2>
+        <p class="text-slate-500 leading-relaxed max-w-2xl mx-auto">Pantau status peminjaman dan riwayat pengembalian alat K3 Anda.</p>
+      </div>
+      <div class="flex gap-0 border-b border-slate-200 mb-8">
+        <button onclick="switchTab('aktif')" id="tab-aktif" class="px-6 py-3 text-sm font-medium tab-active transition-colors"><span class="flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4"></i> Sedang Dipinjam <span id="count-aktif" class="bg-orange-500 text-white text-xs px-2 py-0.5 rounded-full">0</span></span></button>
+        <button onclick="switchTab('riwayat')" id="tab-riwayat" class="px-6 py-3 text-sm font-medium text-slate-500 hover:text-slate-700 transition-colors"><span class="flex items-center gap-2"><i data-lucide="history" class="w-4 h-4"></i> Riwayat</span></button>
+      </div>
+      <div id="panel-aktif" class="fade-in"><div id="active-borrowings" class="space-y-4"></div><div id="no-active" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-100"><i data-lucide="inbox" class="w-16 h-16 text-slate-300 mx-auto mb-4"></i><h3 class="text-xl font-semibold text-green-950 mb-2">Belum Ada Peminjaman</h3><p class="text-slate-500 mb-6">Anda belum meminjam alat K3 apapun saat ini.</p><a href="#katalog" class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2.5 rounded-full text-sm font-medium transition-all inline-flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Pinjam Alat</a></div></div>
+      <div id="panel-riwayat" class="hidden fade-in"><div id="history-borrowings" class="space-y-4"></div><div id="no-history" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-100"><i data-lucide="archive" class="w-16 h-16 text-slate-300 mx-auto mb-4"></i><h3 class="text-xl font-semibold text-green-950 mb-2">Riwayat Kosong</h3><p class="text-slate-500">Belum ada riwayat peminjaman.</p></div></div>
+    </div>
+  </section>
+
+  <!-- ===================== KONTAK ===================== -->
+  <section id="kontak" class="py-24 bg-white"><div class="max-w-7xl mx-auto px-6"><div class="grid lg:grid-cols-2 gap-16">
+    <div>
+      <span class="inline-block bg-green-100 text-green-700 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wide mb-4">Kontak</span><h2 class="text-3xl md:text-4xl font-semibold text-green-950 tracking-tight mb-4">Hubungi Unit K3</h2><p class="text-slate-500 leading-relaxed mb-8">Ada pertanyaan atau kendala? Hubungi kami.</p>
+      <div class="space-y-6">
+        <div class="flex items-start gap-4"><div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0"><i data-lucide="map-pin" class="w-5 h-5 text-green-700"></i></div><div><h4 class="font-semibold text-green-950 mb-1">Lokasi</h4><p class="text-slate-500 text-sm">Laboratorium K3, Kampus B Unusa</p></div></div>
+        <div class="flex items-start gap-4"><div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center flex-shrink-0"><i data-lucide="phone" class="w-5 h-5 text-orange-600"></i></div><div><h4 class="font-semibold text-green-950 mb-1">Telepon</h4><p class="text-slate-500 text-sm">(031) 591-2345</p></div></div>
+        <div class="flex items-start gap-4"><div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center flex-shrink-0"><i data-lucide="mail" class="w-5 h-5 text-emerald-600"></i></div><div><h4 class="font-semibold text-green-950 mb-1">Email</h4><p class="text-slate-500 text-sm">peodik3@unusa.ac.id</p></div></div>
+        <div class="flex items-start gap-4"><div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center flex-shrink-0"><i data-lucide="clock" class="w-5 h-5 text-purple-600"></i></div><div><h4 class="font-semibold text-green-950 mb-1">Jam Operasional</h4><p class="text-slate-500 text-sm">Senin - Jumat: 08:00 - 16:00 WIB</p><p class="text-slate-500 text-sm">Sabtu: 08:00 - 12:00 WIB</p></div></div>
+      </div>
+    </div>
+    <div><form onsubmit="handleContactForm(event)" class="bg-slate-50 rounded-2xl p-8"><h3 class="text-xl font-semibold text-green-950 mb-6">Kirim Pesan</h3><div class="space-y-4">
+      <div><label class="text-sm font-medium text-slate-700 mb-1 block">Nama Lengkap</label><input type="text" required class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm bg-white transition-all" placeholder="Nama Anda"></div>
+      <div><label class="text-sm font-medium text-slate-700 mb-1 block">NIM / NIP</label><input type="text" required class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm bg-white transition-all" placeholder="NIM atau NIP"></div>
+      <div><label class="text-sm font-medium text-slate-700 mb-1 block">Email</label><input type="email" required class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm bg-white transition-all" placeholder="email@unusa.ac.id"></div>
+      <div><label class="text-sm font-medium text-slate-700 mb-1 block">Pesan</label><textarea rows="4" required class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm bg-white resize-none transition-all" placeholder="Tulis pesan..."></textarea></div>
+      <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-3 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2"><i data-lucide="send" class="w-4 h-4"></i> Kirim Pesan</button>
+    </div></form></div>
+  </div></div></section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="bg-green-950 py-16"><div class="max-w-7xl mx-auto px-6"><div class="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+    <div><div class="flex items-center gap-3 mb-4"><div class="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center"><i data-lucide="shield-check" class="w-6 h-6 text-white"></i></div><span class="text-white font-semibold text-lg">SIMK3</span></div><p class="text-green-300/60 text-sm leading-relaxed">Sistem Informasi Manajemen Peminjaman Alat K3 - Unusa.</p></div>
+    <div><h4 class="text-white font-semibold mb-4">Navigasi</h4><div class="space-y-2"><a href="#katalog" class="block text-green-300/60 text-sm hover:text-white transition-colors">Katalog Alat</a><a href="#panduan" class="block text-green-300/60 text-sm hover:text-white transition-colors">Panduan</a><a href="#riwayat-section" class="block text-green-300/60 text-sm hover:text-white transition-colors">Peminjaman Saya</a><a href="#kontak" class="block text-green-300/60 text-sm hover:text-white transition-colors">Kontak</a></div></div>
+    <div><h4 class="text-white font-semibold mb-4">Kategori</h4><div class="space-y-2"><a href="#" class="block text-green-300/60 text-sm hover:text-white transition-colors">Proteksi Kepala</a><a href="#" class="block text-green-300/60 text-sm hover:text-white transition-colors">Proteksi Mata</a><a href="#" class="block text-green-300/60 text-sm hover:text-white transition-colors">Proteksi Tangan</a><a href="#" class="block text-green-300/60 text-sm hover:text-white transition-colors">Proteksi Kaki</a></div></div>
+    <div><h4 class="text-white font-semibold mb-4">Jam Operasional</h4><div class="space-y-2 text-sm"><div class="flex justify-between"><span class="text-green-300/60">Senin - Jumat</span><span class="text-white">08:00 - 16:00</span></div><div class="flex justify-between"><span class="text-green-300/60">Sabtu</span><span class="text-white">08:00 - 12:00</span></div><div class="flex justify-between"><span class="text-green-300/60">Minggu</span><span class="text-red-400">Tutup</span></div></div></div>
+  </div><div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4"><p class="text-green-300/60 text-sm">© 2025 SIMK3 - Laboratorium K3 Kampus B Unusa.</p><div class="flex items-center gap-2"><div class="w-2 h-2 bg-green-500 rounded-full pulse-dot"></div><span class="text-green-300/60 text-sm">Sistem Online</span></div></div></div></footer>
+
+  <!-- ===================== MODALS ===================== -->
+  <div id="borrow-modal" class="fixed inset-0 z-[60] hidden"><div class="modal-backdrop absolute inset-0" onclick="closeBorrowModal()"></div><div class="absolute inset-0 flex items-center justify-center p-4"><div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto relative fade-in"><div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between rounded-t-2xl z-10"><h3 class="text-lg font-semibold text-green-950">Formulir Peminjaman</h3><button onclick="closeBorrowModal()" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5 text-slate-400"></i></button></div><div class="px-6 py-6"><div id="borrow-equipment-info" class="flex items-center gap-4 bg-slate-50 rounded-xl p-4 mb-6"></div><form onsubmit="submitBorrow(event)" id="borrow-form"><input type="hidden" id="borrow-equipment-id"><div class="space-y-4"><div class="grid grid-cols-2 gap-4"><div><label class="text-sm font-medium text-slate-700 mb-1 block">Nama Peminjam *</label><input type="text" id="borrow-name" required class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm transition-all" placeholder="Nama lengkap"></div><div><label class="text-sm font-medium text-slate-700 mb-1 block">NIM *</label><input type="text" id="borrow-nim" required class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm transition-all" placeholder="Nomor Induk"></div></div><div><label class="text-sm font-medium text-slate-700 mb-1 block">Program Studi *</label><select id="borrow-prodi" required class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm transition-all"><option value="">Pilih Prodi</option><option value="Kesehatan Masyarakat">Kesehatan Masyarakat</option><option value="K3">K3</option><option value="Keperawatan">Keperawatan</option><option value="Kebidanan">Kebidanan</option><option value="Farmasi">Farmasi</option><option value="Lainnya">Lainnya</option></select></div><div><label class="text-sm font-medium text-slate-700 mb-1 block">Keperluan *</label><select id="borrow-purpose" required class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm transition-all"><option value="">Pilih Keperluan</option><option value="Praktikum">Praktikum</option><option value="Penelitian">Penelitian</option><option value="Kerja Lapangan">Kerja Lapangan</option></select></div><div><label class="text-sm font-medium text-slate-700 mb-1 block">Ukuran</label><select id="borrow-size" class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm transition-all"><option value="S">S</option><option value="M" selected>M</option><option value="L">L</option><option value="XL">XL</option></select></div><div class="grid grid-cols-2 gap-4"><div><label class="text-sm font-medium text-slate-700 mb-1 block">Tanggal Pinjam *</label><input type="date" id="borrow-start" required class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm transition-all"></div><div><label class="text-sm font-medium text-slate-700 mb-1 block">Tanggal Kembali *</label><input type="date" id="borrow-end" required class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm transition-all"></div></div><div><label class="text-sm font-medium text-slate-700 mb-1 block">Keterangan</label><textarea id="borrow-notes" rows="2" class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm resize-none transition-all" placeholder="Opsional"></textarea></div><div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5"></i><p class="text-amber-800 text-xs leading-relaxed">Keterlambatan dikenakan denda Rp 5.000/jam. Alat rusak/hilang wajib diganti.</p></div><button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-3 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2"><i data-lucide="send" class="w-4 h-4"></i> Ajukan Peminjaman</button></div></form></div></div></div></div>
+
+  <div id="detail-modal" class="fixed inset-0 z-[60] hidden"><div class="modal-backdrop absolute inset-0" onclick="closeDetailModal()"></div><div class="absolute inset-0 flex items-center justify-center p-4"><div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto relative fade-in"><div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between rounded-t-2xl z-10"><h3 class="text-lg font-semibold text-green-950">Detail Alat K3</h3><button onclick="closeDetailModal()" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5 text-slate-400"></i></button></div><div id="detail-content" class="px-6 py-6"></div></div></div></div>
+
+  <div id="login-modal" class="fixed inset-0 z-[60] hidden"><div class="modal-backdrop absolute inset-0" onclick="closeLoginModal()"></div><div class="absolute inset-0 flex items-center justify-center p-4"><div class="bg-white rounded-2xl shadow-2xl w-full max-w-md relative fade-in"><div class="px-6 pt-6 pb-2 flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center"><i data-lucide="shield-check" class="w-6 h-6 text-white"></i></div><span class="font-semibold text-green-950">Masuk ke SIMK3</span></div><button onclick="closeLoginModal()" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5 text-slate-400"></i></button></div><div class="px-6 py-6"><form onsubmit="handleLogin(event)"><div class="space-y-4"><div><label class="text-sm font-medium text-slate-700 mb-1 block">NIM / NIP</label><input type="text" id="login-id" required class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm transition-all" placeholder="Masukkan NIM"></div><div><label class="text-sm font-medium text-slate-700 mb-1 block">Password</label><input type="password" id="login-pass" required class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm transition-all" placeholder="Masukkan password"></div><div class="bg-green-50 border border-green-200 rounded-xl p-3 flex items-start gap-2"><i data-lucide="info" class="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5"></i><p class="text-green-700 text-xs leading-relaxed">Demo: NIM <strong>2021001</strong> / Password <strong>k3kampus</strong></p></div><button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-3 rounded-xl text-sm font-medium transition-all">Masuk</button></div></form></div></div></div></div>
+
+  <div id="return-modal" class="fixed inset-0 z-[60] hidden"><div class="modal-backdrop absolute inset-0" onclick="closeReturnModal()"></div><div class="absolute inset-0 flex items-center justify-center p-4"><div class="bg-white rounded-2xl shadow-2xl w-full max-w-md relative fade-in"><div class="px-6 py-6 text-center"><div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4"><i data-lucide="undo-2" class="w-8 h-8 text-green-600"></i></div><h3 class="text-xl font-semibold text-green-950 mb-2">Kembalikan Alat</h3><p id="return-modal-text" class="text-slate-500 text-sm mb-6"></p><input type="hidden" id="return-borrow-id"><div class="flex gap-3"><button onclick="closeReturnModal()" class="flex-1 px-4 py-3 border border-slate-200 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all">Batal</button><button onclick="confirmReturn()" class="flex-1 px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl text-sm font-medium transition-all">Konfirmasi</button></div></div></div></div></div>
+
+  <!-- ===================== JAVASCRIPT ===================== -->
+  <script>
+    function getEquipSVG(id) {
+      const svgs = {
+        1: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#fef9c3"/><ellipse cx="200" cy="195" rx="95" ry="18" fill="#fde047" opacity="0.3"/><path d="M105 165 C105 110 145 80 200 80 C255 80 295 110 295 165 L295 180 C295 188 260 200 200 200 C140 200 105 188 105 180 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/><rect x="170" y="68" width="60" height="16" rx="4" fill="#ca8a04"/><text x="200" y="250" text-anchor="middle" font-family="Inter" font-size="16" font-weight="600" fill="#713f12">Safety Helmet</text></svg>`,
+        2: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#dbeafe"/><ellipse cx="155" cy="150" rx="60" ry="45" fill="rgba(255,255,255,0.8)" stroke="#2563eb" stroke-width="2.5"/><ellipse cx="245" cy="150" rx="60" ry="45" fill="rgba(255,255,255,0.8)" stroke="#2563eb" stroke-width="2.5"/><path d="M95 145 L85 130 L80 135 L90 155" fill="none" stroke="#2563eb" stroke-width="2.5"/><path d="M305 145 L315 130 L320 135 L310 155" fill="none" stroke="#2563eb" stroke-width="2.5"/><text x="200" y="250" text-anchor="middle" font-family="Inter" font-size="16" font-weight="600" fill="#1e3a8a">Safety Goggles</text></svg>`,
+        3: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#dcfce7"/><path d="M130 100 L135 85 L165 80 L170 85 L175 100 L175 200 L170 220 L160 230 L140 230 L130 220 L125 200 Z" fill="#374151" stroke="#1f2937" stroke-width="2"/><path d="M225 100 L230 85 L260 80 L265 85 L270 100 L270 200 L265 220 L255 230 L235 230 L225 220 L220 200 Z" fill="#374151" stroke="#1f2937" stroke-width="2"/><rect x="140" y="200" width="25" height="8" rx="2" fill="#d1d5db"/><rect x="235" y="200" width="25" height="8" rx="2" fill="#d1d5db"/><text x="200" y="270" text-anchor="middle" font-family="Inter" font-size="16" font-weight="600" fill="#14532d">Sepatu Safety</text></svg>`,
+        4: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#fce7f3"/><path d="M140 80 C140 70 150 60 165 60 L175 60 C180 60 185 65 185 70 L185 130 C185 140 180 200 175 230 L165 230 C160 200 155 140 155 130 L155 90" fill="rgba(255,255,255,0.5)" stroke="#db2777" stroke-width="2.5"/><path d="M215 80 C215 70 225 60 240 60 L250 60 C255 60 260 65 260 70 L260 130 C260 140 255 200 250 230 L240 230 C235 200 230 140 230 130 L230 90" fill="rgba(255,255,255,0.5)" stroke="#db2777" stroke-width="2.5"/><text x="200" y="270" text-anchor="middle" font-family="Inter" font-size="16" font-weight="600" fill="#9d174d">Sarung Tangan Latex</text></svg>`,
+        5: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#ecfdf5"/><path d="M170 50 L230 50 L240 70 L240 110 L235 130 L230 140 L230 180 L235 190 L240 195 L240 210 L230 220 L170 220 L160 210 L160 195 L165 190 L170 180 L170 140 L165 130 L160 110 L160 70 Z" fill="none" stroke="#059669" stroke-width="3"/><circle cx="200" cy="72" r="8" fill="none" stroke="#059669" stroke-width="2.5"/><circle cx="175" cy="120" r="5" fill="none" stroke="#059669" stroke-width="2"/><circle cx="225" cy="120" r="5" fill="none" stroke="#059669" stroke-width="2"/><text x="200" y="260" text-anchor="middle" font-family="Inter" font-size="16" font-weight="600" fill="#064e3b">Full Body Harness</text></svg>`,
+        6: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#f5f3ff"/><path d="M150 90 C150 70 170 55 200 55 C230 55 250 70 250 90 L250 190 C250 210 230 225 200 225 C170 225 150 210 150 190 Z" fill="#e0e7ff" stroke="#6366f1" stroke-width="2.5"/><circle cx="205" cy="160" r="12" fill="none" stroke="#6366f1" stroke-width="2"/><path d="M200 155 L208 160 L200 165" fill="#6366f1"/><text x="200" y="265" text-anchor="middle" font-family="Inter" font-size="16" font-weight="600" fill="#3730a3">Respirator N95</text></svg>`,
+        7: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#fef2f2"/><rect x="170" y="50" width="60" height="180" rx="30" fill="#dc2626" stroke="#991b1b" stroke-width="2.5"/><rect x="175" y="55" width="50" height="8" rx="2" fill="#991b1b"/><circle cx="200" cy="140" r="15" fill="none" stroke="#fecaca" stroke-width="2"/><text x="200" y="270" text-anchor="middle" font-family="Inter" font-size="16" font-weight="600" fill="#991b1b">APAR CO2 3kg</text></svg>`,
+        8: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#fff7ed"/><path d="M160 60 L240 60 L245 70 L248 120 L250 200 L245 230 L155 230 L150 200 L152 120 L155 70 Z" fill="#f97316" stroke="#c2410c" stroke-width="2.5"/><rect x="165" y="130" width="70" height="8" rx="2" fill="#fbbf24" opacity="0.8"/><rect x="165" y="160" width="70" height="8" rx="2" fill="#fbbf24" opacity="0.8"/><rect x="165" y="190" width="70" height="8" rx="2" fill="#fbbf24" opacity="0.8"/><text x="200" y="270" text-anchor="middle" font-family="Inter" font-size="16" font-weight="600" fill="#9a3412">Jas Hujan Safety</text></svg>`,
+        9: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#fefce8"/><ellipse cx="175" cy="140" rx="35" ry="50" fill="#fbbf24" stroke="#b45309" stroke-width="2.5" transform="rotate(-10 175 140)"/><ellipse cx="225" cy="140" rx="35" ry="50" fill="#fbbf24" stroke="#b45309" stroke-width="2.5" transform="rotate(10 225 140)"/><text x="200" y="270" text-anchor="middle" font-family="Inter" font-size="16" font-weight="600" fill="#78350f">Ear Plug 3M 1270</text></svg>`,
+        10: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#eff6ff"/><path d="M130 70 L270 70 L280 80 L285 150 L280 220 L270 240 L130 240 L120 220 L115 150 L120 80 Z" fill="rgba(219,234,254,0.5)" stroke="#2563eb" stroke-width="2.5"/><rect x="145" y="85" width="110" height="130" rx="8" fill="rgba(255,255,255,0.4)" stroke="#60a5fa" stroke-width="1.5"/><text x="200" y="270" text-anchor="middle" font-family="Inter" font-size="16" font-weight="600" fill="#1e3a8a">Face Shield Full</text></svg>`,
+        11: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#fef3c7"/><path d="M135 85 C135 75 145 65 160 65 L175 65 C180 65 185 70 185 75 L185 110 L195 200 L190 230 L165 235 L155 230 L150 200 L160 110 L160 90" fill="#92400e" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/><path d="M215 85 C215 75 225 65 240 65 L255 65 C260 65 265 70 265 75 L265 110 L255 200 L260 230 L240 235 L230 230 L230 200 L240 110 L240 90" fill="#92400e" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/><text x="200" y="270" text-anchor="middle" font-family="Inter" font-size="15" font-weight="600" fill="#78350f">Sarung Tangan Kulit</text></svg>`,
+        12: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#fef2f2"/><rect x="140" y="70" width="120" height="160" rx="10" fill="#fff" stroke="#dc2626" stroke-width="3"/><rect x="150" y="60" width="100" height="20" rx="4" fill="#dc2626"/><path d="M175 110 L200 95 L225 110" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line x1="200" y1="95" x2="200" y2="135" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/><text x="200" y="260" text-anchor="middle" font-family="Inter" font-size="15" font-weight="600" fill="#991b1b">Kotak P3K Standard</text></svg>`
+      };
+      return svgs[id] || '';
+    }
+
+    function imgToSVG(imgEl) {
+      const id = parseInt(imgEl.dataset.equipId);
+      const svg = getEquipSVG(id);
+      if (svg) {
+        const container = imgEl.parentElement;
+        container.innerHTML = svg;
+        const svgEl = container.querySelector('svg');
+        if(svgEl) { svgEl.classList.add('w-full','h-full'); svgEl.style.objectFit='cover'; }
+      }
+    }
+
+    const equipmentData = [
+      { id:1, name:"Safety Helmet V-Gard", category:"Proteksi Kepala", brand:"MSA", stock:12, available:8, status:"tersedia", image:"https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&h=300&fit=crop", description:"Helm keselamatan V-Gard dengan suspensi Fas-Trac III. Pelindung kepala dari benturan dan bahaya listrik.", sizes:["S","M","L"], specs:"Material: HDPE | Standar: SNI 8138:2015 | Tahan listrik 20.000V", condition:"Baik" },
+      { id:2, name:"Safety Goggles UVEX", category:"Proteksi Mata", brand:"UVEX", stock:15, available:10, status:"tersedia", image:"https://images.unsplash.com/photo-1577401239170-897c2f45dfd0?w=400&h=300&fit=crop", description:"Kacamata pelindung UVEX dengan lensa anti-embun dan anti-scratch.", sizes:["Universal"], specs:"Material: Polycarbonate | Anti-Fog Coating | SNI ISO 16321", condition:"Baik" },
+      { id:3, name:"Sepatu Safety Krisbow", category:"Proteksi Kaki", brand:"Krisbow", stock:10, available:4, status:"tersedia", image:"https://images.unsplash.com/photo-1606890658507-2512e90e42a8?w=400&h=300&fit=crop", description:"Sepatu keselamatan baja dengan ujung baja anti-impact dan sol anti-slip.", sizes:["38","39","40","41","42","43","44"], specs:"Material: Kulit Sapi | Toe Cap: Baja | Sol: PU/TPU | SNI 7079", condition:"Baik" },
+      { id:4, name:"Sarung Tangan Latex", category:"Proteksi Tangan", brand:"Solvit", stock:25, available:20, status:"tersedia", image:"https://images.unsplash.com/photo-1584483766114-2cea6facdf57?w=400&h=300&fit=crop", description:"Sarung tangan latex pelindung bahan kimia. Tahan asam, basa, dan pelarut.", sizes:["S","M","L","XL"], specs:"Material: Natural Rubber Latex | Ketebalan: 0.5mm | Panjang: 33cm", condition:"Baik" },
+      { id:5, name:"Full Body Harness", category:"Proteksi Jatuh", brand:"3M", stock:6, available:0, status:"dipinjam", image:"https://images.unsplash.com/photo-1590644365607-1c5d1e7b8e9d?w=400&h=300&fit=crop", description:"Full body harness dengan D-ring dorsal dan lateral untuk pekerjaan elevasi.", sizes:["Universal"], specs:"Material: Nylon Webbing | Kapasitas: 130kg | SNI 8139:2015", condition:"Baik" },
+      { id:6, name:"Respirator N95", category:"Proteksi Pernapasan", brand:"3M", stock:30, available:30, status:"tersedia", image:"https://images.unsplash.com/photo-1584634731339-252c581abfc5?w=400&h=300&fit=crop", description:"Masker respirator N95 untuk menyaring 95% partikel airborne.", sizes:["Universal"], specs:"Filtrasi: 95% | NIOSH N95 | Valve: Yes | Single Use", condition:"Baik" },
+      { id:7, name:"APAR CO2 3kg", category:"P3K & Darurat", brand:"Chubb", stock:4, available:3, status:"tersedia", image:"https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=400&h=300&fit=crop", description:"Alat Pemadam Api Ringan CO2 untuk kebakaran kelas B dan C.", sizes:["3kg","5kg"], specs:"Jenis: CO2 | Kelas B, C | Tekanan: 55bar | Masa Pakai: 5 thn", condition:"Baik" },
+      { id:8, name:"Jas Hujan Safety", category:"Proteksi Tubuh", brand:"Guard", stock:8, available:6, status:"tersedia", image:"https://images.unsplash.com/photo-1493246507139-91e8fad9978e?w=400&h=300&fit=crop", description:"Jas hujan safety high-visibility dengan strip reflektif 3M.", sizes:["M","L","XL","XXL"], specs:"Material: PVC | Warna: Orange Hi-Vis | Waterproof", condition:"Baik" },
+      { id:9, name:"Ear Plug 3M 1270", category:"Proteksi Kepala", brand:"3M", stock:20, available:18, status:"tersedia", image:"https://images.unsplash.com/photo-1593349480506-8433618b117e?w=400&h=300&fit=crop", description:"Ear plug busa untuk proteksi pendengaran dari kebisingan NRR 33dB.", sizes:["Universal"], specs:"Material: PU Foam | NRR: 33dB | SNI 8138 | Single Use", condition:"Baik" },
+      { id:10, name:"Face Shield Full", category:"Proteksi Mata", brand:"North", stock:5, available:0, status:"maintenance", image:"https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=400&h=300&fit=crop", description:"Pelindung wajah full-face dengan lensa anti-embun dan anti-scratch.", sizes:["Universal"], specs:"Material: Polycarbonate | Anti-Fog | Dielectric", condition:"Perlu Perbaikan" },
+      { id:11, name:"Sarung Tangan Kulit", category:"Proteksi Tangan", brand:"Cheetah", stock:15, available:12, status:"tersedia", image:"https://images.unsplash.com/photo-1587714474123-cd17f5506e0a?w=400&h=300&fit=crop", description:"Sarung tangan kulit sapi untuk pekerjaan berat. Tahan abrasi dan panas.", sizes:["S","M","L","XL"], specs:"Material: Grain Cowhide | Cuff: Safety Cuff | Tahan Panas: 100°C", condition:"Baik" },
+      { id:12, name:"Kotak P3K Standard", category:"P3K & Darurat", brand:"Medline", stock:6, available:5, status:"tersedia", image:"https://images.unsplash.com/photo-1603398938378-e54eab446dde?w=400&h=300&fit=crop", description:"Kotak Pertolongan Pertama pada Kecelakaan lengkap sesuai standar K3.", sizes:["Standard","Large"], specs:"Isi: 45 item | Plastik | Standar: Permenkes | Mountable", condition:"Baik" }
+    ];
+
+    let borrowings = [
+      { id:"BRW-001", equipmentId:5, equipmentName:"Full Body Harness", category:"Proteksi Jatuh", borrower:"Ahmad Fadli", nim:"2021001", prodi:"K3", purpose:"Praktikum", size:"Universal", borrowDate:"2025-01-15", returnDate:"2025-01-16", status:"dipinjam", notes:"" },
+      { id:"BRW-002", equipmentId:3, equipmentName:"Sepatu Safety Krisbow", category:"Proteksi Kaki", borrower:"Ahmad Fadli", nim:"2021001", prodi:"K3", purpose:"Penelitian", size:"42", borrowDate:"2025-01-10", returnDate:"2025-01-13", status:"dikembalikan", notes:"" }
+    ];
+
+    let isLoggedIn = false, currentUser = null;
+
+    document.addEventListener('DOMContentLoaded', () => { lucide.createIcons(); renderEquipment(); renderBorrowings(); setDefaultDates(); });
+
+    function setDefaultDates() { const t=new Date(),tm=new Date(t);tm.setDate(tm.getDate()+1); document.getElementById('borrow-start').value=t.toISOString().split('T')[0]; document.getElementById('borrow-end').value=tm.toISOString().split('T')[0]; }
+
+    function renderEquipment() {
+      const grid=document.getElementById('equipment-grid'),noR=document.getElementById('no-results');
+      const sq=document.getElementById('search-input').value.toLowerCase(),cf=document.getElementById('category-filter').value,sf=document.getElementById('status-filter').value;
+      let f=equipmentData.filter(e=>{const ms=e.name.toLowerCase().includes(sq)||e.category.toLowerCase().includes(sq)||e.brand.toLowerCase().includes(sq);return ms&&(!cf||e.category===cf)&&(!sf||e.status===sf);});
+      if(!f.length){grid.innerHTML='';noR.classList.remove('hidden');lucide.createIcons();return;}
+      noR.classList.add('hidden');
+      grid.innerHTML=f.map(eq=>`
+        <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden card-hover group">
+          <div class="relative h-52 overflow-hidden bg-slate-100"><img src="${eq.image}" alt="${eq.name}" data-equip-id="${eq.id}" onerror="imgToSVG(this)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy"><div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div><div class="absolute top-3 left-3">${getStatusBadge(eq.status,eq.available,eq.stock)}</div><div class="absolute top-3 right-3"><span class="bg-white/90 backdrop-blur-sm text-green-950 text-xs font-medium px-2 py-1 rounded-lg">${eq.category}</span></div></div>
+          <div class="p-5"><div class="text-xs text-slate-500 mb-1">${eq.brand}</div><h3 class="text-lg font-semibold text-green-950 mb-2 group-hover:text-orange-500 transition-colors">${eq.name}</h3><p class="text-slate-500 text-sm leading-relaxed mb-4 line-clamp-2">${eq.description}</p><div class="flex items-center justify-between mb-4"><div class="flex items-center gap-1.5 text-xs text-slate-500"><i data-lucide="layers" class="w-3.5 h-3.5"></i> Tersedia: <strong class="text-green-950">${eq.available}/${eq.stock}</strong></div><div class="flex items-center gap-1.5 text-xs text-slate-500"><i data-lucide="ruler" class="w-3.5 h-3.5"></i> ${eq.sizes.length} ukuran</div></div><div class="flex gap-2"><button onclick="showDetail(${eq.id})" class="flex-1 py-2.5 border border-slate-200 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all flex items-center justify-center gap-1.5"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Detail</button><button onclick="openBorrowModal(${eq.id})" class="flex-1 py-2.5 ${eq.status==='tersedia'&&eq.available>0?'bg-orange-500 hover:bg-orange-600 text-white':'bg-slate-100 text-slate-400 cursor-not-allowed'} rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-1.5" ${eq.status!=='tersedia'||eq.available<=0?'disabled':''}><i data-lucide="hand-metal" class="w-3.5 h-3.5"></i> Pinjam</button></div></div>
+        </div>`).join('');
+      lucide.createIcons();
+    }
+
+    function getStatusBadge(s,a,t) {
+      if(s==='maintenance')return'<span class="bg-amber-500 text-white text-xs font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1"><span class="w-1.5 h-1.5 bg-white rounded-full"></span>Maintenance</span>';
+      if(s==='dipinjam'||a===0)return'<span class="bg-red-500 text-white text-xs font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1"><span class="w-1.5 h-1.5 bg-white rounded-full"></span>Habis</span>';
+      if(a<t/2)return'<span class="bg-amber-500 text-white text-xs font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1"><span class="w-1.5 h-1.5 bg-white rounded-full pulse-dot"></span>Terbatas</span>';
+      return'<span class="bg-green-500 text-white text-xs font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1"><span class="w-1.5 h-1.5 bg-white rounded-full pulse-dot"></span>Tersedia</span>';
+    }
+
+    function filterCatalog(){renderEquipment();}
+
+    function showDetail(id) {
+      const eq=equipmentData.find(e=>e.id===id);if(!eq)return;
+      document.getElementById('detail-content').innerHTML=`
+        <div class="grid md:grid-cols-2 gap-6 mb-6"><div class="h-56 overflow-hidden rounded-xl bg-slate-100 relative"><img src="${eq.image}" alt="${eq.name}" data-equip-id="${eq.id}" onerror="imgToSVG(this)" class="w-full h-full object-cover" loading="lazy"></div><div><span class="inline-block bg-green-100 text-green-700 text-xs font-semibold px-2.5 py-1 rounded-full mb-2">${eq.category}</span><h3 class="text-xl font-semibold text-green-950 mb-1">${eq.name}</h3><div class="text-sm text-slate-500 mb-3">Brand: <strong class="text-green-950">${eq.brand}</strong></div><div class="flex items-center gap-2 mb-4">${getStatusBadge(eq.status,eq.available,eq.stock)}</div><p class="text-slate-500 text-sm leading-relaxed">${eq.description}</p></div></div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6"><div class="bg-slate-50 rounded-xl p-3 text-center"><div class="text-xl font-semibold text-green-950">${eq.stock}</div><div class="text-xs text-slate-500">Total Stok</div></div><div class="bg-slate-50 rounded-xl p-3 text-center"><div class="text-xl font-semibold text-green-600">${eq.available}</div><div class="text-xs text-slate-500">Tersedia</div></div><div class="bg-slate-50 rounded-xl p-3 text-center"><div class="text-xl font-semibold text-orange-500">${eq.stock-eq.available}</div><div class="text-xs text-slate-500">Dipinjam</div></div><div class="bg-slate-50 rounded-xl p-3 text-center"><div class="text-xl font-semibold ${eq.condition==='Baik'?'text-green-600':'text-amber-500'}">${eq.condition}</div><div class="text-xs text-slate-500">Kondisi</div></div></div>
+        <div class="mb-6"><h4 class="text-sm font-semibold text-green-950 mb-3">Spesifikasi</h4><div class="bg-slate-50 rounded-xl p-4"><p class="text-sm text-slate-600 leading-relaxed">${eq.specs}</p></div></div>
+        <div class="mb-6"><h4 class="text-sm font-semibold text-green-950 mb-3">Ukuran Tersedia</h4><div class="flex flex-wrap gap-2">${eq.sizes.map(s=>`<span class="px-3 py-1.5 bg-slate-100 rounded-lg text-xs font-medium text-slate-700">${s}</span>`).join('')}</div></div>
+        <button onclick="closeDetailModal();openBorrowModal(${eq.id})" class="w-full ${eq.status==='tersedia'&&eq.available>0?'bg-orange-500 hover:bg-orange-600 text-white':'bg-slate-100 text-slate-400 cursor-not-allowed'} py-3 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2" ${eq.status!=='tersedia'||eq.available<=0?'disabled':''}><i data-lucide="hand-metal" class="w-4 h-4"></i> Pinjam Alat Ini</button>`;
+      document.getElementById('detail-modal').classList.remove('hidden');document.body.style.overflow='hidden';lucide.createIcons();
+    }
+    function closeDetailModal(){document.getElementById('detail-modal').classList.add('hidden');document.body.style.overflow='';}
+
+    function openBorrowModal(id) {
+      const eq=equipmentData.find(e=>e.id===id);if(!eq||eq.status!=='tersedia'||eq.available<=0)return;
+      document.getElementById('borrow-equipment-id').value=id;
+      document.getElementById('borrow-equipment-info').innerHTML=`<div class="w-16 h-16 rounded-lg flex-shrink-0 overflow-hidden bg-slate-100"><img src="${eq.image}" alt="${eq.name}" data-equip-id="${eq.id}" onerror="imgToSVG(this)" class="w-full h-full object-cover"></div><div><h4 class="font-semibold text-green-950">${eq.name}</h4><div class="text-xs text-slate-500">${eq.category} • ${eq.brand}</div><div class="text-xs text-green-600 font-medium mt-1">✓ Tersedia (${eq.available} unit)</div></div>`;
+      document.getElementById('borrow-size').innerHTML=eq.sizes.map(s=>`<option value="${s}">${s}</option>`).join('');
+      if(isLoggedIn&&currentUser){document.getElementById('borrow-name').value=currentUser.name;document.getElementById('borrow-nim').value=currentUser.nim;}
+      document.getElementById('borrow-modal').classList.remove('hidden');document.body.style.overflow='hidden';setDefaultDates();lucide.createIcons();
+    }
+    function closeBorrowModal(){document.getElementById('borrow-modal').classList.add('hidden');document.body.style.overflow='';}
+
+    function submitBorrow(e) {
+      e.preventDefault();const eqId=parseInt(document.getElementById('borrow-equipment-id').value),eq=equipmentData.find(e=>e.id===eqId);if(!eq)return;
+      const nb={id:"BRW-"+String(borrowings.length+1).padStart(3,'0'),equipmentId:eqId,equipmentName:eq.name,category:eq.category,borrower:document.getElementById('borrow-name').value,nim:document.getElementById('borrow-nim').value,prodi:document.getElementById('borrow-prodi').value,purpose:document.getElementById('borrow-purpose').value,size:document.getElementById('borrow-size').value,borrowDate:document.getElementById('borrow-start').value,returnDate:document.getElementById('borrow-end').value,status:"dipinjam",notes:document.getElementById('borrow-notes').value};
+      eq.available=Math.max(0,eq.available-1);if(eq.available===0)eq.status="dipinjam";
+      borrowings.push(nb);closeBorrowModal();renderEquipment();renderBorrowings();
+      showToast('success','Peminjaman Berhasil!',`Alat ${eq.name} berhasil dipinjam. Kembalikan sebelum ${formatDate(nb.returnDate)}.`);document.getElementById('borrow-form').reset();
+    }
+
+    function renderBorrowings() {
+      const ab=borrowings.filter(b=>b.status==='dipinjam'),hb=borrowings.filter(b=>b.status!=='dipinjam');
+      document.getElementById('count-aktif').textContent=ab.length;
+      const ac=document.getElementById('active-borrowings'),na=document.getElementById('no-active');
+      if(!ab.length){ac.innerHTML='';na.classList.remove('hidden');}else{na.classList.add('hidden');ac.innerHTML=ab.map(b=>{const eq=equipmentData.find(e=>e.id===b.equipmentId),od=new Date(b.returnDate)<new Date();return`<div class="bg-white rounded-xl border border-slate-100 p-5 flex flex-col md:flex-row gap-4 items-start md:items-center fade-in"><div class="w-20 h-20 rounded-lg flex-shrink-0 overflow-hidden bg-slate-100"><img src="${eq?eq.image:''}" alt="${b.equipmentName}" data-equip-id="${b.equipmentId}" onerror="imgToSVG(this)" class="w-full h-full object-cover"></div><div class="flex-1 min-w-0"><div class="flex items-center gap-2 mb-1 flex-wrap"><h4 class="font-semibold text-green-950">${b.equipmentName}</h4>${od?'<span class="bg-red-100 text-red-600 text-xs font-semibold px-2 py-0.5 rounded-full">TERLAMBAT</span>':'<span class="bg-orange-100 text-orange-600 text-xs font-semibold px-2 py-0.5 rounded-full">DIPINJAM</span>'}</div><div class="text-xs text-slate-500 mb-2">${b.category} • ${b.purpose} • Ukuran: ${b.size}</div><div class="flex flex-wrap items-center gap-4 text-xs"><span class="flex items-center gap-1 text-slate-500"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> Pinjam: ${formatDate(b.borrowDate)}</span><span class="flex items-center gap-1 ${od?'text-red-500 font-semibold':'text-slate-500'}"><i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i> Kembali: ${formatDate(b.returnDate)}</span></div></div><button onclick="openReturnModal('${b.id}')" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 flex-shrink-0"><i data-lucide="undo-2" class="w-3.5 h-3.5"></i> Kembalikan</button></div>`;}).join('');}
+      const hc=document.getElementById('history-borrowings'),nh=document.getElementById('no-history');
+      if(!hb.length){hc.innerHTML='';nh.classList.remove('hidden');}else{nh.classList.add('hidden');hc.innerHTML=hb.map(b=>{const eq=equipmentData.find(e=>e.id===b.equipmentId);return`<div class="bg-white rounded-xl border border-slate-100 p-5 flex flex-col md:flex-row gap-4 items-start md:items-center fade-in"><div class="w-20 h-20 rounded-lg flex-shrink-0 overflow-hidden bg-slate-100 opacity-70"><img src="${eq?eq.image:''}" alt="${b.equipmentName}" data-equip-id="${b.equipmentId}" onerror="imgToSVG(this)" class="w-full h-full object-cover"></div><div class="flex-1 min-w-0"><div class="flex items-center gap-2 mb-1"><h4 class="font-semibold text-green-950">${b.equipmentName}</h4><span class="bg-green-100 text-green-600 text-xs font-semibold px-2 py-0.5 rounded-full">DIKEMBALIKAN</span></div><div class="text-xs text-slate-500 mb-2">${b.category} • ${b.purpose}</div><div class="flex flex-wrap items-center gap-4 text-xs text-slate-500"><span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${formatDate(b.borrowDate)}</span><span>→</span><span class="flex items-center gap-1"><i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> ${formatDate(b.returnDate)}</span></div></div><div class="text-xs text-slate-400 flex-shrink-0">${b.id}</div></div>`;}).join('');}
+      lucide.createIcons();
+    }
+
+    function switchTab(t){document.getElementById('tab-aktif').classList.toggle('tab-active',t==='aktif');document.getElementById('tab-riwayat').classList.toggle('tab-active',t==='riwayat');if(t==='aktif'){document.getElementById('tab-aktif').classList.remove('text-slate-500');document.getElementById('tab-riwayat').classList.add('text-slate-500');}else{document.getElementById('tab-riwayat').classList.remove('text-slate-500');document.getElementById('tab-aktif').classList.add('text-slate-500');}document.getElementById('panel-aktif').classList.toggle('hidden',t!=='aktif');document.getElementById('panel-riwayat').classList.toggle('hidden',t!=='riwayat');}
+
+    function openReturnModal(bid){const b=borrowings.find(br=>br.id===bid);if(!b)return;document.getElementById('return-borrow-id').value=bid;document.getElementById('return-modal-text').textContent=`Yakin ingin mengembalikan "${b.equipmentName}" (${b.id})?`;document.getElementById('return-modal').classList.remove('hidden');document.body.style.overflow='hidden';lucide.createIcons();}
+    function closeReturnModal(){document.getElementById('return-modal').classList.add('hidden');document.body.style.overflow='';}
+    function confirmReturn(){const bid=document.getElementById('return-borrow-id').value,b=borrowings.find(br=>br.id===bid);if(!b)return;b.status="dikembalikan";const eq=equipmentData.find(e=>e.id===b.equipmentId);if(eq){eq.available=Math.min(eq.stock,eq.available+1);eq.status="tersedia";}closeReturnModal();renderEquipment();renderBorrowings();showToast('success','Pengembalian Berhasil!',`Alat ${b.equipmentName} berhasil dikembalikan.`);}
+
+    function openLoginModal(){document.getElementById('login-modal').classList.remove('hidden');document.body.style.overflow='hidden';lucide.createIcons();}
+    function closeLoginModal(){document.getElementById('login-modal').classList.add('hidden');document.body.style.overflow='';}
+    function handleLogin(e){e.preventDefault();const n=document.getElementById('login-id').value,p=document.getElementById('login-pass').value;if(n==='2021001'&&p==='k3kampus'){isLoggedIn=true;currentUser={name:'Ahmad Fadli',nim:'2021001'};closeLoginModal();const nb=document.querySelector('nav button[onclick="openLoginModal()"]');if(nb){nb.setAttribute('onclick','handleLogout()');nb.innerHTML=`<span class="flex items-center gap-2"><i data-lucide="user" class="w-4 h-4"></i> ${currentUser.name}</span>`;}lucide.createIcons();showToast('success','Login Berhasil!',`Selamat datang, ${currentUser.name}!`);}else{showToast('error','Login Gagal','NIM atau password salah. Demo: 2021001 / k3kampus');}}
+    function handleLogout(){isLoggedIn=false;currentUser=null;const nb=document.querySelector('nav button[onclick="handleLogout()"]');if(nb){nb.setAttribute('onclick','openLoginModal()');nb.innerHTML=`<span class="flex items-center gap-2"><i data-lucide="log-in" class="w-4 h-4"></i> Masuk</span>`;}lucide.createIcons();showToast('info','Logout Berhasil','Anda telah keluar dari sistem.');}
+
+    function handleContactForm(e){e.preventDefault();showToast('success','Pesan Terkirim!','Pesan Anda telah berhasil dikirim.');e.target.reset();}
+
+    function showToast(type,title,message){const c=document.getElementById('toast-container'),colors={success:'bg-green-50 border-green-200',error:'bg-red-50 border-red-200',info:'bg-green-50 border-green-200',warning:'bg-amber-50 border-amber-200'},icons={success:'check-circle',error:'x-circle',info:'info',warning:'alert-triangle'},ic={success:'text-green-500',error:'text-red-500',info:'text-green-500',warning:'text-amber-500'};const t=document.createElement('div');t.className=`toast-slide ${colors[type]} border rounded-xl p-4 shadow-lg max-w-sm w-full flex items-start gap-3`;t.innerHTML=`<i data-lucide="${icons[type]}" class="w-5 h-5 ${ic[type]} flex-shrink-0 mt-0.5"></i><div class="flex-1 min-w-0"><h4 class="text-sm font-semibold text-green-950">${title}</h4><p class="text-xs text-slate-500 mt-0.5">${message}</p></div><button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600 flex-shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>`;c.appendChild(t);lucide.createIcons();setTimeout(()=>{if(t.parentElement){t.style.transition='opacity 0.3s,transform 0.3s';t.style.opacity='0';t.style.transform='translateX(100%)';setTimeout(()=>t.remove(),300);}},5000);}
+
+    function formatDate(d){return new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});}
+    function toggleMobileMenu(){document.getElementById('mobile-menu').classList.toggle('hidden');}
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',function(e){e.preventDefault();const t=document.querySelector(this.getAttribute('href'));if(t){t.scrollIntoView({behavior:'smooth',block:'start'});document.getElementById('mobile-menu').classList.add('hidden');}});});
+  </script>
+</body>
+</html>
